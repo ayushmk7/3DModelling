@@ -18,3 +18,12 @@ Hardware requirements
 - If you do not have that, use external hardware acceleration (e.g. Thunder).
 - I personally used Google's Colab notebook as it provides a few hours of free GPU usage. You can also get the pro version which gets you more access to the GPU, thus helping in training and running the model.
 - Other options to run this could be cloud computing services.
+
+Train and render
+
+```bash
+pip install -r requirements.txt
+python train.py --basedir data/lego            # saves outputs/nerf.pt
+python render.py --basedir data/lego           # renders held-out test views, prints PSNR
+python test_rays.py                            # checks ray geometry
+```

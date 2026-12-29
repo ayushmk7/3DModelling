@@ -15,6 +15,8 @@ def main():
     p.add_argument("--far", type=float, default=6.0, help="Far plane")
     p.add_argument("--multires", type=int, default=10, help="Position encoding frequencies")
     p.add_argument("--multires_views", type=int, default=4, help="View encoding frequencies")
+    p.add_argument("--precrop_iters", type=int, default=500, help="Iterations on the image center only")
+    p.add_argument("--ckpt", type=str, default="outputs/nerf.pt", help="Where to save the trained model")
     args = p.parse_args()
     train_pipeline(args)
 

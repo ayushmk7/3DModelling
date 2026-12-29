@@ -9,8 +9,6 @@ def get_rays(H, W, K, c2w):
         torch.linspace(0, H-1, H, device=device),
         indexing='xy'
     )
-    i = i.t()
-    j = j.t()
     dirs = torch.stack([(i-K[0][2])/K[0][0], -(j-K[1][2])/K[1][1], -torch.ones_like(i)], -1)
     rays_d = torch.sum(dirs[..., np.newaxis, :] * c2w[:3,:3], -1) 
     rays_o = c2w[:3,-1].expand(rays_d.shape)
