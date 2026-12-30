@@ -7,6 +7,11 @@ from src.encoding import PositionalEncoding
 from src.rendering import render_rays, get_rays
 from src.dataset import NeRFDataset
 
+def pick_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    return torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+
 def build_model(args, device):
     embed_fn = PositionalEncoding(args.multires).to(device)
     embeddirs_fn = PositionalEncoding(args.multires_views).to(device)
@@ -23,7 +28,7 @@ def build_model(args, device):
     return model, network_query_fn
 
 def train_pipeline(args):
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = pick_device()
     
     dataset = NeRFDataset(args.basedir, split='train')
     H, W, focal = dataset.H, dataset.W, dataset.focal
@@ -66,7 +71,7 @@ def train_pipeline(args):
         loss.backward()
         optimizer.step()
 
-        if (i + 1) % 5000 == 0 or i == 0:
+        if (i + 1) % 1000 == 0 or i == 0:
             print(f"iter {i+1}/{args.N_iters} loss={loss.item():.6f}")
 
     os.makedirs(os.path.dirname(args.ckpt) or ".", exist_ok=True)
