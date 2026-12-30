@@ -22,6 +22,10 @@ class NeRFDataset(torch.utils.data.Dataset):
             self.poses.append(np.array(frame['transform_matrix']))
 
         self.imgs = (np.array(self.imgs) / 255.).astype(np.float32)
+        # Synthetic scenes (e.g. Lego) ship as RGBA: composite onto white.
+        self.white_bkgd = self.imgs.shape[-1] == 4
+        if self.white_bkgd:
+            self.imgs = self.imgs[..., :3] * self.imgs[..., 3:] + (1. - self.imgs[..., 3:])
         self.poses = np.array(self.poses).astype(np.float32)
         
         self.H, self.W = self.imgs[0].shape[:2]
