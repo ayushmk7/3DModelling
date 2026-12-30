@@ -16,7 +16,9 @@ def get_rays(H, W, K, c2w):
 
 def raw2outputs(raw, z_vals, rays_d, raw_noise_std=0, white_bkgd=False):
     device = raw.device
-    raw2alpha = lambda raw, dists, act_fn=F.relu: 1.-torch.exp(-act_fn(raw)*dists)
+    # Softplus, not ReLU: ReLU has zero gradient when a random init starts with no density anywhere,
+    # which left about 30% of runs stuck on a blank image.
+    raw2alpha = lambda raw, dists: 1.-torch.exp(-F.softplus(raw - 1.)*dists)
 
     dists = z_vals[...,1:] - z_vals[...,:-1]
     dists = torch.cat([dists, torch.tensor([1e10], device=device).expand(dists[...,:1].shape)], -1)

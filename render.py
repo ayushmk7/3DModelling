@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from PIL import Image
 from src.dataset import NeRFDataset
-from src.pipeline import build_model
+from src.pipeline import build_model, pick_device
 from src.rendering import get_rays, render_rays
 
 
@@ -20,7 +20,7 @@ def main():
     p.add_argument("--outdir", type=str, default="outputs/renders")
     cli = p.parse_args()
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = pick_device()
     ckpt = torch.load(cli.ckpt, map_location=device)
     args = argparse.Namespace(**ckpt["args"])
     model, query = build_model(args, device)
